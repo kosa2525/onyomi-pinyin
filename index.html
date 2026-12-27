@@ -46,6 +46,7 @@ input{width:100%;background:var(--card)}
 <input id="s" placeholder="例: 東京電話" autocomplete="off">
 <div id="out"></div>
 <p class="sub" style="margin-top:40px">データ出典: Unicode Han Database(© Unicode, Inc. / Unicode License v3)、Complete HSK Vocabulary(MIT。CC-CEDICT等を含む)、KANJIDIC2(EDRDG / CC BY-SA 4.0)、OpenCC(Apache 2.0)。集計・加工して使用しています。</p>
+<p class="sub">利用状況の把握のため、GoatCounterで訪問数と、クイズに1問・10問答えたことを記録しています。Cookieは使わず、検索した漢字や回答内容は送りません。</p>
 </main>
 <script>
 // [日本の字, 簡体字, 音読み, ピンイン, 声調なし, 例語, 例語ピンイン, HSK級, 他の読みの有無]
@@ -61,11 +62,13 @@ function rule(on){const e=on.at(-1);
  return[['open'],'短い音 → 鼻音なしと予想']}
 function explain(d){const[g,t]=rule(d.on),hit=g.includes(fin(d.raw));return t+(hit?'。この字は予想どおり。':'。この字は<b>例外</b>。')}
 const word=d=>`<span lang="zh-CN">${d.w}</span> ${d.wp}(HSK ${d.lv===7?"7〜9":d.lv}級${d.poly?"。別の読みもある字":""})`;
+// 回答数の節目だけを記録(計測がブロックされていても動く)
+const track=e=>{try{window.goatcounter?.count?.({path:e,title:e,event:true})}catch{}};
 let cur,bag=[],ok=0,n=0,done;
 function next(){if(!bag.length)bag=D.filter(d=>fin(d.raw)!=="open"&&d.lv<=+$("lv").value).map(d=>[Math.random(),d]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  cur=bag.pop();done=false;$('han').textContent=cur.j;$('on').textContent=cur.on;$('res').innerHTML='';
  for(const b of $('ch').children){b.className='';b.disabled=false}}
-$('ch').onclick=e=>{const a=e.target.dataset.a;if(!a||done)return;done=true;n++;const c=fin(cur.raw);if(a===c)ok++;
+$('ch').onclick=e=>{const a=e.target.dataset.a;if(!a||done)return;done=true;n++;if(n===1||n===10)track('quiz-'+n);const c=fin(cur.raw);if(a===c)ok++;
  for(const b of $('ch').children){b.disabled=true;if(b.dataset.a===c)b.className='ok';else if(b===e.target)b.className='bad'}
  $('res').innerHTML=`<p>${a===c?'正解':'不正解。答えは '+LB[c]}　<span class="py">${cur.py}</span>${cur.s!==cur.j?` 簡体字 <span lang="zh-CN">${cur.s}</span>`:''}</p><p>${why(cur)}</p><p class="sub">${word(cur)}</p>`;
  $('score').textContent=`${n}問中 ${ok}問正解`};
@@ -75,4 +78,5 @@ $('s').oninput=e=>{const o=$('out');o.replaceChildren();for(const c of new Set(e
  if(d)v.innerHTML=`<b>${d.j}</b> ${d.on} → <span class="py">${d.py}</span><br>${explain(d)}<br><span class="sub">${word(d)}</span>`;
  else v.textContent=`${c}: 試作版には未収録です`;o.append(v)}};
 next();
-</script></body></html>
+</script><script data-goatcounter="https://kosa.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body></html>
